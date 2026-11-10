@@ -182,6 +182,29 @@ for sp_r in "$sp_cwd" "$sp_worktree" "$sp_project"; do
   break
 done
 
+# Cross-repo ledgers: work is sometimes driven from the org clone while the
+# session sits in another repo that holds the plan. Accept a fresh ledger under
+# ~/.mattstack/orgs/*/ when its plan file lives inside one of this session's roots.
+if [ -z "$plan_total" ]; then
+  for ledger in $(ls -t "$HOME"/.mattstack/orgs/*/.superpowers/sdd/*/progress.md 2>/dev/null); do
+    [ -n "$(find "$ledger" -mtime -7 2>/dev/null)" ] || continue
+    head -1 "$ledger" | grep -q '^# SDD ledger' || continue
+    sdd_plan=$(head -1 "$ledger" | sed 's/.*plan:[[:space:]]*//')
+    case "$sdd_plan" in /*) : ;; *) continue ;; esac
+    [ -f "$sdd_plan" ] || continue
+    sp_match=""
+    for sp_r in "$sp_cwd" "$sp_worktree" "$sp_project"; do
+      [ -n "$sp_r" ] || continue
+      case "$sdd_plan" in "${sp_r%/}"/*) sp_match=1; break ;; esac
+    done
+    [ -n "$sp_match" ] || continue
+    plan_total=$(grep -cE '^##+ Task [0-9]+[:.]' "$sdd_plan")
+    plan_checked=$(sdd_done_tasks "$ledger")
+    plan_name=$(basename "$sdd_plan" .md | sed -E 's/^[0-9]{4}-[0-9]{2}-[0-9]{2}-//')
+    break
+  done
+fi
+
 if [ -z "$plan_total" ]; then
   sp_cut=$(( ($(date +%s) - 86400) * 1000 ))
   sp_asked=""
@@ -217,7 +240,7 @@ if [ -z "$plan_done" ] && { [ -z "$plan_total" ] || [ "$plan_total" -eq 0 ]; }; 
     parsed=$(awk '
       /^[ \t]*-[ \t]*\[[ xX]\]/ {
         total++
-        if ($0 ~ /\[[xX]\]/) { checked++ }
+        if ($0 ~ /^[ \t]*-[ \t]*\[[xX]\]/) { checked++ }
       }
       END { printf "%d %d\n", checked+0, total+0 }
     ' "$plan_file")
