@@ -1,5 +1,5 @@
 ---
-name: docs-site
+name: matt:docs-site
 description: Use when building or restructuring a documentation site for a tool, CLI, file format or spec ("we need real docs", "an API reference", "a docs site so people can learn the ins and outs"), or when a README has outgrown being the only documentation.
 ---
 
