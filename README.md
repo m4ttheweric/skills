@@ -25,6 +25,7 @@ prefix, and browser skills ship inside
 ### workflow
 
 - **matt:matts-writing-style** ... voice, concision, and formatting rules for MR descriptions, MR comments, commit messages, and technical writing posted under Matt's name.
+- **matt:docs-site** ... build a tool's docs site the way the Lore site was built: structure borrowed from three or four model sites, one layout per page type, every claim from the source, coverage tests that make drift fail the build, and a script that lists sentences to split.
 - **matt:wrap-up** ... go through important details, open decisions, and next steps as a form. Uses the current runtime's question tool, or a numbered chat form if the runtime has none.
 - **matt:self-compact** ... on "prepare yourself for compaction" or "save to your ledger and self compact": write a post-compaction ledger to the session scratchpad, then queue `/compact` plus a continue line into its own herdr pane through `rt:herdr-inject`.
 
