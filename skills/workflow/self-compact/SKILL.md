@@ -31,18 +31,26 @@ compaction summary is lossy, the ledger is not.
    - **Matt's decisions**: rulings to keep, never reopen.
    - **Learned**: dead ends, gotchas, known flakes, so you don't redo them.
    - **Waiting on Matt**: open questions, or "none".
-4. **Queue the compaction** in your own pane. REQUIRED: rt:herdr-inject
-   for the mechanics.
+4. **Compact with `fresh_context`**, as your last call:
+
+```
+fresh_context {mode: "compact", ledger: "<the ledger's full text>\n\nLedger file: <ledger path>", then: "Continue: read <ledger path>, run git status, then <next step>"}
+```
+
+   It returns at once; the compaction runs when the turn ends, then the
+   `then` line starts the next turn.
+5. **End the turn** with one line: the ledger path and that the
+   compaction is queued. Any further tool call only delays it.
+
+When `fresh_context` is not in your tool list, queue it in your own pane
+instead (REQUIRED: rt:herdr-inject for the mechanics):
 
 ```bash
 rt pane send self --text "/compact Keep: <goal>, <branch and PR>, <next step>. Ledger: <ledger path>" --then "Continue: read <ledger path>, run git status, then <next step>"
 ```
 
-5. **End the turn** with one line: the ledger path and that `/compact` is
-   queued. Any further tool call only delays it.
-
-When `rt pane send` answers `not in a herdr pane`, the ledger still
-stands: give Matt both lines to type, the `/compact ...` line and then the
+When that answers `not in a herdr pane`, the ledger still stands: give
+Matt both lines to type, the `/compact ...` line and then the
 `Continue: ...` line, and stop.
 
 ## Rationalizations
