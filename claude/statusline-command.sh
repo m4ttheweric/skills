@@ -2,7 +2,8 @@
 # Claude Code status line: shows the active model (abbreviated to its first
 # letter), account email, an in-progress superpowers plan's completion (when
 # one is found for this workspace), the Fable weekly pool (F, Fable sessions
-# only), weekly usage (W) and context usage (C).
+# only), weekly usage (W), context usage of the model's full window (C) and of
+# the auto-compact window (A).
 
 input=$(cat)
 
@@ -72,7 +73,12 @@ if [ -n "$email" ] && [[ "$email" == *@* ]]; then
 fi
 
 week=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
-context=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
+# Percent of the model's full window. used_percentage can be relative to the
+# auto-compact window, so compute it from tokens instead.
+context=$(echo "$input" | jq -r '.context_window | select(.context_window_size) | (.current_usage // empty) as $u | (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)) * 100 / .context_window_size | round')
+# Percent of the auto-compact window (of the full window when auto-compact is
+# off). Compaction fires a little before this reaches 100.
+compact=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
 
 # The statusline payload only carries the shared five_hour/seven_day pools.
 # Fable draws from its own weekly pool, which Claude Code does not expose in
@@ -86,7 +92,8 @@ fi
 # Usage values carry cswap's severity ramp (claude-swap tui/theme.py): green
 # under 70%, amber from 70%, soft red from 90%, so the statusline and cswap's
 # TUI agree on when a pool is "climbing" or "near the limit". Labels stay the
-# default color; only the value is colored.
+# default color; only the value is colored. C stays plain: A is the one that
+# says when compaction is near.
 sev_pct() {
   local p
   p=$(printf '%.0f' "$1")
@@ -101,7 +108,8 @@ sev_pct() {
 usage=""
 [ -n "$fable" ] && usage="${usage}F:$(sev_pct "$fable") "
 [ -n "$week" ] && usage="${usage}W:$(sev_pct "$week") "
-[ -n "$context" ] && usage="${usage}C:$(sev_pct "$context")"
+[ -n "$context" ] && usage="${usage}C:${context}% "
+[ -n "$context" ] && [ -n "$compact" ] && usage="${usage}A:$(sev_pct "$compact")"
 usage="${usage% }"
 
 # In-progress superpowers implementation. Candidate roots are cwd, then
