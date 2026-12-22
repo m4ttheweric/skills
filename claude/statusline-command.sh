@@ -92,8 +92,7 @@ fi
 # Usage values carry cswap's severity ramp (claude-swap tui/theme.py): green
 # under 70%, amber from 70%, soft red from 90%, so the statusline and cswap's
 # TUI agree on when a pool is "climbing" or "near the limit". Labels stay the
-# default color; only the value is colored. C stays plain: A is the one that
-# says when compaction is near.
+# default color; only the value is colored.
 sev_pct() {
   local p
   p=$(printf '%.0f' "$1")
@@ -108,7 +107,7 @@ sev_pct() {
 usage=""
 [ -n "$fable" ] && usage="${usage}F:$(sev_pct "$fable") "
 [ -n "$week" ] && usage="${usage}W:$(sev_pct "$week") "
-[ -n "$context" ] && usage="${usage}C:${context}% "
+[ -n "$context" ] && usage="${usage}C:$(sev_pct "$context") "
 [ -n "$context" ] && [ -n "$compact" ] && usage="${usage}A:$(sev_pct "$compact")"
 usage="${usage% }"
 
